@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>GradeUp</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800;900&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --v:#7C5CFC;--v2:#9B7FFD;--vd:rgba(124,92,252,.13);--vg:rgba(124,92,252,.22);
+  --g:#C9973E;--g2:#E8B85A;--gd:rgba(201,151,62,.12);--gg:rgba(201,151,62,.22);
+  --grad:linear-gradient(135deg,#7C5CFC,#C9973E);
+  --bg:#F4F2FA;--bg2:#FFFFFF;--bg3:#EDE9F8;
+  --sur:#FFFFFF;--sur2:#F0EDF9;
+  --bor:rgba(124,92,252,.15);--bor2:rgba(124,92,252,.08);
+  --tx:#1A1530;--tx2:#4A4270;--tx3:#8A82AA;
+  --sh:0 4px 24px rgba(124,92,252,.10);--sh2:0 2px 8px rgba(0,0,0,.06);
+  --r:18px;--r2:12px;--r3:8px;
+}
+[data-theme="dark"]{
+  --bg:#0D0A1A;--bg2:#13102A;--bg3:#1A1535;
+  --sur:#1E1A38;--sur2:#252046;
+  --bor:rgba(124,92,252,.2);--bor2:rgba(124,92,252,.1);
+  --tx:#EDE8FF;--tx2:#A89EC8;--tx3:#5A527A;
+  --sh:0 4px 24px rgba(0,0,0,.4);--sh2:0 2px 8px rgba(0,0,0,.3);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Instrument Sans',sans-serif;background:var(--bg);color:var(--tx);transition:background .3s,color .3s;}
+button,input,textarea,select{font-family:inherit;outline:none;color:inherit;}
+button{cursor:pointer;border:none;background:none;}
+#app{width:100%;max-width:430px;height:100vh;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;position:relative;background:var(--bg);}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden;}
+.screen.active{display:flex;}
+
+/* TOPBAR */
+.topbar{height:60px;min-height:60px;background:var(--bg2);border-bottom:1px solid var(--bor);display:flex;align-items:center;padding:0 15px;gap:9px;flex-shrink:0;z-index:10;}
+.topbar-title{font-family:'Syne',sans-serif;font-weight:800;font-size:.97rem;flex:1;letter-spacing:-.2px;}
+.ibt{width:35px;height:35px;border-radius:9px;background:var(--sur2);border:1px solid var(--bor);color:var(--tx2);font-size:.95rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
+.ibt:active{background:var(--vd);color:var(--v);}
+.back{width:35px;height:35px;border-radius:9px;background:var(--sur2);border:1px solid var(--bor);color:var(--tx2);font-size:1.1rem;display:flex;align-items:center;justify-content:center;}
+.back:active{opacity:.7;}
+
+/* BOTTOM NAV */
+.bnav{height:64px;min-height:64px;background:var(--bg2);border-top:1px solid var(--bor);display:flex;align-items:center;justify-content:space-around;padding:0 8px;padding-bottom:env(safe-area-inset-bottom);flex-shrink:0;z-index:10;}
+.ni{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;padding:7px 4px;border-radius:10px;color:var(--tx3);font-size:.62rem;font-weight:600;letter-spacing:.3px;text-transform:uppercase;transition:background .15s;}
+.ni.active{color:var(--v);}
+.ni:active{background:var(--vd);}
+.ni-icon{font-size:1.2rem;line-height:1;}
+
+/* LOGO G */
+.gmark{width:36px;height:36px;border-radius:10px;background:var(--grad);display:flex;align-items:center;justify-content:center;box-shadow:0 0 16px var(--vg);position:relative;flex-shrink:0;}
+.gmark::after{content:'✦';position:absolute;top:-4px;right:-4px;font-size:.45rem;color:var(--g2);background:var(--bg2);border-radius:50%;width:12px;height:12px;display:flex;align-items:center;justify-content:center;border:1px solid var(--bor);line-height:12px;text-align:center;}
+.gletter{font-family:'Syne',sans-serif;font-weight:900;font-size:1.25rem;color:white;letter-spacing:-1px;}
+.gwm{font-family:'Syne',sans-serif;font-weight:800;font-size:1.05rem;letter-spacing:-.3px;}
+.gwm em{font-style:normal;color:var(--g);}
+
+/* ── LOGIN ── */
+#sl{background:var(--bg);justify-content:center;align-items:center;padding:28px 22px;gap:0;}
+.lhero{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:32px;}
+.ltagline{font-size:.82rem;color:var(--tx3);font-weight:500;}
+.lbadge{font-family:'Syne',sans-serif;font-size:.6rem;font-weight:700;color:var(--g);border:1px solid var(--gd);background:var(--gd);border-radius:20px;padding:3px 10px;letter-spacing:.8px;text-transform:uppercase;}
+.fcard{background:var(--sur);border:1px solid var(--bor);border-radius:var(--r);padding:20px;width:100%;box-shadow:var(--sh);}
+.tabrow{display:flex;gap:4px;background:var(--sur2);border-radius:9px;padding:3px;margin-bottom:18px;}
+.ttog{flex:1;padding:8px;border-radius:7px;font-family:'Syne',sans-serif;font-weight:700;font-size:.78rem;color:var(--tx3);transition:all .2s;}
+.ttog.active{background:var(--bg2);color:var(--tx);box-shadow:var(--sh2);}
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:.72rem;font-weight:600;color:var(--tx2);margin-bottom:4px;letter-spacing:.2px;}
+.field input,.field select{width:100%;background:var(--sur2);border:1px solid var(--bor);border-radius:var(--r3);padding:10px 12px;font-size:.87rem;color:var(--tx);transition:border-color .2s;}
+.field input:focus{border-color:var(--v);}
+.field input::placeholder{color:var(--tx3);}
+.btnp{width:100%;background:var(--grad);border:none;border-radius:var(--r2);padding:13px;font-family:'Syne',sans-serif;font-weight:800;font-size:.9rem;color:white;letter-spacing:.2px;box-shadow:0 4px 18px var(--vg);transition:opacity .15s,transform .15s;margin-top:4px;}
+.btnp:active{opacity:.85;transform:scale(.98);}
+.divline{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--tx3);font-size:.76rem;}
+.divline::before,.divline::after{content:'';flex:1;height:1px;background:var(--bor);}
+.btnpat{width:100%;background:#FF424D;border:none;border-radius:var(--r2);padding:12px;font-family:'Syne',sans-serif;font-weight:700;font-size:.86rem;color:white;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .15s;}
+.btnpat:active{opacity:.8;}
+
+/* ── HOME ── */
+#sh .sarea{flex:1;overflow-y:auto;padding:13px 15px;display:flex;flex-direction:column;gap:9px;}
+.spbar{padding:9px 15px;background:var(--bg2);border-bottom:1px solid var(--bor);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;}
+.spbar::-webkit-scrollbar{display:none;}
+.spill{padding:6px 13px;border-radius:20px;font-size:.76rem;font-weight:600;border:1px solid var(--bor);background:transparent;color:var(--tx3);white-space:nowrap;transition:all .15s;}
+.spill.active{background:var(--vd);border-color:rgba(124,92,252,.35);color:var(--v);}
+.spill.locked{opacity:.45;}
+.ncbtn{display:flex;align-items:center;gap:9px;background:var(--grad);border-radius:var(--r2);padding:12px 14px;color:white;font-weight:700;font-size:.86rem;box-shadow:0 3px 14px var(--vg);transition:opacity .15s;flex-shrink:0;}
+.ncbtn:active{opacity:.85;}
+.ci{background:var(--sur);border:1px solid var(--bor2);border-radius:var(--r2);padding:12px 13px;display:flex;align-items:center;gap:11px;cursor:pointer;transition:border-color .15s,background .15s;}
+.ci:active{background:var(--sur2);border-color:var(--bor);}
+.cicon{width:37px;height:37px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex-shrink:0;background:var(--sur2);border:1px solid var(--bor);}
+.cinfo{flex:1;min-width:0;}
+.ctit{font-weight:600;font-size:.86rem;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cpre{font-size:.74rem;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cmeta{font-size:.66rem;color:var(--tx3);flex-shrink:0;}
+.seclbl{font-family:'Syne',sans-serif;font-size:.63rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--tx3);display:flex;align-items:center;gap:8px;padding:4px 0;}
+.seclbl::after{content:'';flex:1;height:1px;background:var(--bor);}
+
+/* ── CHAT ── */
+#sc .msgs{flex:1;overflow-y:auto;padding:13px 13px 8px;display:flex;flex-direction:column;gap:12px;}
+.ssbar{padding:7px 13px;background:var(--bg2);border-bottom:1px solid var(--bor);display:flex;align-items:center;gap:7px;flex-shrink:0;}
+.sellbl{font-size:.71rem;font-weight:600;color:var(--tx3);}
+.selsel{background:var(--sur2);border:1px solid var(--bor);border-radius:var(--r3);padding:5px 9px;font-size:.76rem;font-weight:600;color:var(--tx);flex:1;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238A82AA'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;padding-right:24px;}
+.dmtog{display:flex;align-items:center;gap:4px;font-size:.7rem;font-weight:600;color:var(--tx3);background:var(--sur2);border:1px solid var(--bor);border-radius:var(--r3);padding:5px 9px;transition:all .15s;}
+.dmtog.on{color:var(--v);border-color:rgba(124,92,252,.35);background:var(--vd);}
+.dmtog:active{opacity:.7;}
+.mairow{display:flex;gap:8px;align-items:flex-start;}
+.murow{display:flex;justify-content:flex-end;}
+.aiav{width:27px;height:27px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:.68rem;color:white;font-weight:900;font-family:'Syne',sans-serif;flex-shrink:0;box-shadow:0 0 10px var(--vg);}
+.bai{background:var(--sur);border:1px solid var(--bor);border-radius:3px 13px 13px 13px;padding:10px 12px;font-size:.85rem;line-height:1.6;max-width:calc(100% - 36px);box-shadow:var(--sh2);}
+.bai strong{color:var(--g);}
+.buser{background:var(--v);border-radius:13px 3px 13px 13px;padding:9px 12px;font-size:.85rem;line-height:1.55;color:white;max-width:82%;}
+.dcard{background:var(--sur2);border:1px solid var(--bor);border-radius:var(--r2);overflow:hidden;margin-top:7px;}
+.dchead{padding:8px 12px;background:linear-gradient(90deg,var(--vd),var(--gd));border-bottom:1px solid var(--bor);display:flex;align-items:center;gap:6px;}
+.dctit{font-family:'Syne',sans-serif;font-size:.74rem;font-weight:700;color:var(--tx);}
+.dcbadge{margin-left:auto;font-size:.56rem;font-weight:700;padding:2px 6px;border-radius:20px;background:var(--grad);color:white;letter-spacing:.5px;}
+.stepsw{padding:11px 12px;display:flex;flex-direction:column;gap:9px;}
+.steprow{display:flex;gap:9px;align-items:flex-start;}
+.stepn{width:19px;height:19px;border-radius:5px;background:var(--sur);border:1px solid var(--bor);color:var(--v);font-size:.65rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;font-family:'Syne',sans-serif;}
+.stept{font-size:.82rem;line-height:1.55;color:var(--tx);}
+.stept code{background:var(--vd);color:var(--v2);font-size:.76rem;padding:1px 5px;border-radius:4px;border:1px solid rgba(124,92,252,.2);font-family:'Courier New',monospace;}
+.hl{color:var(--g);font-weight:600;}.hl2{color:var(--v2);font-weight:600;}
+.aps{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+.ap{padding:5px 10px;border-radius:var(--r3);font-size:.73rem;font-weight:600;border:1px solid transparent;transition:all .15s;}
+.apv{background:var(--vd);border-color:rgba(124,92,252,.25);color:var(--v);}
+.apv:active{background:var(--v);color:white;}
+.apg{background:var(--gd);border-color:rgba(201,151,62,.25);color:var(--g);}
+.apg:active{background:var(--g);color:white;}
+.tyrow{display:flex;gap:8px;align-items:center;}
+.tybub{background:var(--sur);border:1px solid var(--bor);border-radius:3px 13px 13px 13px;padding:11px 14px;display:flex;gap:4px;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--v);animation:bop 1.2s infinite;}
+.dot:nth-child(2){animation-delay:.2s;background:var(--v2);}
+.dot:nth-child(3){animation-delay:.4s;background:var(--g);}
+@keyframes bop{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-5px);}}
+.cinwrap{padding:8px 11px;padding-bottom:calc(8px + env(safe-area-inset-bottom));background:var(--bg2);border-top:1px solid var(--bor);flex-shrink:0;}
+.cinrow{display:flex;align-items:flex-end;gap:6px;background:var(--sur2);border:1px solid var(--bor);border-radius:12px;padding:6px 8px;}
+.cinrow:focus-within{border-color:rgba(124,92,252,.5);}
+.ism{width:30px;height:30px;border-radius:7px;background:var(--sur);border:1px solid var(--bor);color:var(--tx3);font-size:.88rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
+.ism:active{background:var(--vd);color:var(--v);}
+textarea.min{flex:1;background:transparent;border:none;font-size:.86rem;color:var(--tx);resize:none;min-height:20px;max-height:80px;line-height:1.45;padding:4px 0;}
+textarea.min::placeholder{color:var(--tx3);}
+.sndbtn{width:30px;height:30px;border-radius:7px;background:var(--grad);color:white;font-size:.88rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 9px var(--vg);transition:all .15s;}
+.sndbtn:active{transform:scale(.9);box-shadow:none;}
+.qchips{display:flex;gap:5px;margin-top:6px;overflow-x:auto;scrollbar-width:none;}
+.qchips::-webkit-scrollbar{display:none;}
+.qc{background:transparent;border:1px solid var(--bor);border-radius:20px;padding:4px 9px;font-size:.69rem;font-weight:600;color:var(--tx3);white-space:nowrap;transition:all .15s;}
+.qc:active{background:var(--vd);border-color:rgba(124,92,252,.4);color:var(--v);}
+
+/* ── MEMORY ── */
+#smem .sarea{flex:1;overflow-y:auto;padding:15px;}
+.msec{background:var(--sur);border:1px solid var(--bor);border-radius:var(--r);margin-bottom:13px;overflow:hidden;}
+.mshead{padding:11px 14px;background:linear-gradient(90deg,var(--vd),transparent);border-bottom:1px solid var(--bor);display:flex;align-items:center;gap:7px;}
+.mstit{font-family:'Syne',sans-serif;font-weight:700;font-size:.8rem;}
+.mfields{padding:13px 14px;display:flex;flex-direction:column;gap:10px;}
+.mf label{display:block;font-size:.71rem;font-weight:600;color:var(--tx2);margin-bottom:4px;}
+.mf input,.mf textarea,.mf select{width:100%;background:var(--sur2);border:1px solid var(--bor);border-radius:var(--r3);padding:9px 10px;font-size:.83rem;color:var(--tx);transition:border-color .2s;}
+.mf input:focus,.mf textarea:focus{border-color:var(--v);}
+.mf textarea{resize:none;min-height:65px;line-height:1.5;}
+.mf input::placeholder,.mf textarea::placeholder{color:var(--tx3);}
+.savebtn{width:100%;background:var(--grad);border-radius:var(--r2);padding:13px;font-family:'Syne',sans-serif;font-weight:800;font-size:.86rem;color:white;box-shadow:0 3px 14px var(--vg);margin-top:4px;transition:opacity .15s;}
+.savebtn:active{opacity:.85;}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px;}
+.mtag{padding:5px 11px;border-radius:20px;font-size:.73rem;font-weight:600;background:var(--sur2);border:1px solid var(--bor);color:var(--tx2);cursor:pointer;transition:all .15s;}
+.mtag.on{background:var(--vd);border-color:rgba(124,92,252,.35);color:var(--v);}
+.mtag:active{opacity:.7;}
+
+/* ── SUBJECTS ── */
+#ssub .sarea{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:11px;}
+.subc{background:var(--sur);border:1px solid var(--bor2);border-radius:var(--r);padding:14px;display:flex;align-items:center;gap:12px;transition:border-color .15s;}
+.subc.unlk{border-color:rgba(124,92,252,.25);}
+.subc.sel{border-color:var(--v);background:var(--vd);}
+.sico{width:40px;height:40px;border-radius:11px;background:var(--sur2);border:1px solid var(--bor);display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0;}
+.sinf{flex:1;}
+.snm{font-family:'Syne',sans-serif;font-weight:700;font-size:.88rem;margin-bottom:2px;}
+.sds{font-size:.72rem;color:var(--tx3);}
+.bfree{font-size:.6rem;font-weight:700;padding:3px 7px;border-radius:20px;background:rgba(78,205,164,.15);border:1px solid rgba(78,205,164,.3);color:#3DAA84;}
+.bprice{font-size:.68rem;font-weight:700;padding:4px 9px;border-radius:var(--r3);background:var(--gd);border:1px solid rgba(201,151,62,.3);color:var(--g);cursor:pointer;transition:all .15s;white-space:nowrap;}
+.bprice:active{background:var(--g);color:white;}
+.scheck{width:23px;height:23px;border-radius:50%;background:var(--v);color:white;font-size:.72rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.cartbar{background:var(--bg2);border-top:1px solid var(--bor);padding:11px 15px;flex-shrink:0;}
+.cartinfo{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+.clbl{font-size:.78rem;color:var(--tx2);}
+.ctot{font-family:'Syne',sans-serif;font-weight:800;font-size:.98rem;color:var(--g);}
+
+/* ── SETTINGS ── */
+#sset .sarea{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:11px;}
+.scard{background:var(--sur);border:1px solid var(--bor2);border-radius:var(--r);overflow:hidden;}
+.srow{display:flex;align-items:center;gap:11px;padding:13px 14px;border-bottom:1px solid var(--bor2);cursor:pointer;transition:background .15s;}
+.srow:last-child{border-bottom:none;}
+.srow:active{background:var(--sur2);}
+.sic{width:34px;height:34px;border-radius:9px;background:var(--sur2);border:1px solid var(--bor);display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;}
+.sinf2{flex:1;}
+.snm2{font-weight:600;font-size:.86rem;}
+.sds2{font-size:.71rem;color:var(--tx3);margin-top:1px;}
+.sarr{color:var(--tx3);font-size:.88rem;}
+.togwrap{width:42px;height:24px;border-radius:12px;background:var(--sur2);border:1px solid var(--bor);position:relative;transition:background .2s;cursor:pointer;flex-shrink:0;}
+.togwrap.on{background:var(--v);border-color:var(--v);}
+.togknob{width:18px;height:18px;border-radius:50%;background:white;position:absolute;top:2px;left:2px;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.2);}
+.togwrap.on .togknob{left:22px;}
+.profrow{background:var(--sur);border:1px solid var(--bor);border-radius:var(--r);padding:16px;display:flex;align-items:center;gap:13px;}
+.profav{width:50px;height:50px;border-radius:14px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;}
+.profnm{font-family:'Syne',sans-serif;font-weight:800;font-size:.97rem;}
+.profem{font-size:.76rem;color:var(--tx3);margin-top:2px;}
+.profplan{display:inline-flex;align-items:center;gap:4px;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;background:var(--gd);border:1px solid rgba(201,151,62,.3);color:var(--g);margin-top:4px;}
+
+/* ANIM */
+.fi{animation:fad .35s ease both;}
+@keyframes fad{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--bor);border-radius:10px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- LOGIN -->
+<div class="screen active" id="sl">
+  <div class="lhero">
+    <div class="gmark"><span class="gletter">G</span></div>
+    <div class="gwm">Grade<em>Up</em></div>
+    <div class="ltagline">Lern smarter. Nicht länger.</div>
+    <div class="lbadge">✦ KI-Lernbuddy</div>
+  </div>
+  <div class="fcard">
+    <div class="tabrow">
+      <button class="ttog active" id="tl" onclick="sat('login')">Einloggen</button>
+      <button class="ttog" id="tr" onclick="sat('signup')">Registrieren</button>
+    </div>
+    <div id="lf">
+      <div class="field"><label>E-Mail</label><input type="email" placeholder="du@schule.de"></div>
+      <div class="field"><label>Passwort</label><input type="password" placeholder="••••••••"></div>
+      <button class="btnp" onclick="nav('sh')">Einloggen →</button>
+    </div>
+    <div id="sf" style="display:none;">
+      <div class="field"><label>Name</label><input type="text" placeholder="Dein Name"></div>
+      <div class="field"><label>E-Mail</label><input type="email" placeholder="du@schule.de"></div>
+      <div class="field"><label>Passwort</label><input type="password" placeholder="Mindestens 8 Zeichen"></div>
+      <div class="field"><label>Klasse</label>
+        <select><option>Klasse 9</option><option>Klasse 10</option><option>Klasse 11</option><option>Klasse 12</option><option>Abitur</option><option>Studium</option></select>
+      </div>
+      <button class="btnp" onclick="nav('sh')">Account erstellen →</button>
+    </div>
+    <div class="divline">oder</div>
+    <button class="btnpat" onclick="nav('sh')"><span>🅿</span> Mit Patreon anmelden</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="screen" id="sh">
+  <div class="topbar">
+    <div class="gmark" style="width:30px;height:30px;border-radius:8px;"><span class="gletter" style="font-size:1rem;">G</span></div>
+    <span class="topbar-title">Grade<span style="color:var(--g)">Up</span></span>
+    <button class="ibt" onclick="nav('smem')" title="Gedächtnis">🧠</button>
+    <button class="ibt" onclick="toggleTheme()" id="tbtn">🌙</button>
+    <button class="ibt" onclick="nav('sset')">👤</button>
+  </div>
+  <div class="spbar">
+    <button class="spill active" onclick="fp(this)">Alle</button>
+    <button class="spill" onclick="fp(this)">📐 Mathe</button>
+    <button class="spill" onclick="fp(this)">📖 Deutsch</button>
+    <button class="spill" onclick="fp(this)">🇬🇧 Englisch</button>
+    <button class="spill locked" onclick="nav('ssub')">🧪 Chemie 🔒</button>
+    <button class="spill locked" onclick="nav('ssub')">💻 Info 🔒</button>
+    <button class="spill locked" onclick="nav('ssub')">+ Fächer</button>
+  </div>
+  <div class="sarea">
+    <button class="ncbtn" onclick="oc('Neuer Chat','Mathe','📐')"><span style="font-size:1.1rem;">＋</span> Neuen Chat starten</button>
+    <div style="height:4px;"></div>
+    <div class="seclbl">Zuletzt geöffnet</div>
+    <div class="ci" onclick="oc('Quadratische Formel','Mathe','📐')">
+      <div class="cicon">📐</div><div class="cinfo"><div class="ctit">Quadratische Formel</div><div class="cpre">x = (−b ± √(b²−4ac)) / 2a erklärt</div></div><div class="cmeta">Heute</div>
+    </div>
+    <div class="ci" onclick="oc('Die Verwandlung – Kafka','Deutsch','📖')">
+      <div class="cicon">📖</div><div class="cinfo"><div class="ctit">Die Verwandlung – Kafka</div><div class="cpre">Zusammenfassung + Symbolik</div></div><div class="cmeta">Gestern</div>
+    </div>
+    <div class="ci" onclick="oc('Simple Past vs Present Perfect','Englisch','🇬🇧')">
+      <div class="cicon">🇬🇧</div><div class="cinfo"><div class="ctit">Simple Past vs Present Perfect</div><div class="cpre">Wann welche Zeitform?</div></div><div class="cmeta">Mo.</div>
+    </div>
+    <div style="height:4px;"></div>
+    <div class="seclbl">Diese Woche</div>
+    <div class="ci" onclick="oc('Dreisatz & Prozentrechnung','Mathe','📐')">
+      <div class="cicon">📐</div><div class="cinfo"><div class="ctit">Dreisatz & Prozentrechnung</div><div class="cpre">Karteikarten erstellt (8)</div></div><div class="cmeta">So.</div>
+    </div>
+    <div class="ci" onclick="oc('Gedichtanalyse: Mondnacht','Deutsch','📖')">
+      <div class="cicon">📖</div><div class="cinfo"><div class="ctit">Gedichtanalyse: Mondnacht</div><div class="cpre">Eichendorff – Stilmittel</div></div><div class="cmeta">Sa.</div>
+    </div>
+  </div>
+  <div class="bnav">
+    <div class="ni active"><div class="ni-icon">💬</div>Chats</div>
+    <div class="ni" onclick="nav('ssub')"><div class="ni-icon">📚</div>Fächer</div>
+    <div class="ni" onclick="nav('smem')"><div class="ni-icon">🧠</div>Memory</div>
+    <div class="ni" onclick="nav('sset')"><div class="ni-icon">⚙️</div>Profil</div>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div class="screen" id="sc">
+  <div class="topbar">
+    <button class="back" onclick="nav('sh')">←</button>
+    <span class="topbar-title" id="ctit">Chat</span>
+    <button class="ibt" onclick="toggleTheme()">🌙</button>
+    <button class="ibt">⋯</button>
+  </div>
+  <div class="ssbar">
+    <span class="sellbl">Fach:</span>
+    <select class="selsel" id="csel">
+      <option>📐 Mathe</option><option>📖 Deutsch</option><option>🇬🇧 Englisch</option>
+      <option disabled>── Premium ──</option>
+      <option disabled>🧪 Chemie 🔒</option><option disabled>💻 Informatik 🔒</option>
+    </select>
+    <button class="dmtog on" id="dtog" onclick="toggleDeep()">🔍 Deep</button>
+  </div>
+  <div class="msgs" id="msgs">
+    <div class="mairow fi">
+      <div class="aiav">G</div>
+      <div>
+        <div class="bai">Hey! Was erkläre ich dir heute?<br><span style="color:var(--tx3);font-size:.78rem;">Deep-Explain Modus ist an ✦</span></div>
+        <div class="aps">
+          <span class="ap apv" onclick="qs('Erkläre Schritt für Schritt')">🔍 Deep-Erklärung</span>
+          <span class="ap apg" onclick="qs('Foto analysieren')">📸 Foto</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="cinwrap">
+    <div class="cinrow">
+      <button class="ism">📸</button>
+      <button class="ism" onclick="clang()">🌍</button>
+      <textarea class="min" id="cin" rows="1" placeholder="Frag mich alles…" oninput="ar(this)" onkeydown="hk(event)"></textarea>
+      <button class="sndbtn" onclick="send()">→</button>
+    </div>
+    <div class="qchips">
+      <button class="qc" onclick="qs('Einfacher erklären')">Einfacher</button>
+      <button class="qc" onclick="qs('Anderes Beispiel')">Beispiel</button>
+      <button class="qc" onclick="qs('Karteikarte erstellen')">Karteikarte</button>
+      <button class="qc" onclick="qs('Formel nochmal?')">Formel</button>
+      <button class="qc" onclick="qs('Ganz von vorne starten')">Neustart</button>
+    </div>
+  </div>
+</div>
+
+<!-- MEMORY -->
+<div class="screen" id="smem">
+  <div class="topbar">
+    <button class="back" onclick="nav('sh')">←</button>
+    <span class="topbar-title">🧠 KI-Gedächtnis</span>
+    <button class="ibt" onclick="toggleTheme()">🌙</button>
+  </div>
+  <div class="sarea">
+    <div style="font-size:.8rem;color:var(--tx3);line-height:1.55;margin-bottom:12px;">Was du hier eingibst, merkt sich die KI dauerhaft – über alle Chats. Kein erneutes Erklären nötig.</div>
+    <div class="msec">
+      <div class="mshead"><span>👤</span><span class="mstit">Über dich</span></div>
+      <div class="mfields">
+        <div class="mf"><label>Name</label><input type="text" placeholder="z.B. Lena"></div>
+        <div class="mf"><label>Klasse / Jahrgang</label>
+          <select><option>Klasse 9</option><option>Klasse 10</option><option selected>Klasse 11</option><option>Klasse 12</option><option>Abitur</option><option>Studium</option></select>
+        </div>
+        <div class="mf"><label>Schulform</label><input type="text" placeholder="z.B. Gymnasium, Gesamtschule"></div>
+      </div>
+    </div>
+    <div class="msec">
+      <div class="mshead"><span>📚</span><span class="mstit">Lernstil</span></div>
+      <div class="mfields">
+        <div class="mf">
+          <label>Wie lernst du am besten?</label>
+          <div class="tagrow" style="margin-top:5px;">
+            <div class="mtag on" onclick="this.classList.toggle('on')">Schritt-für-Schritt</div>
+            <div class="mtag" onclick="this.classList.toggle('on')">Kurz & knapp</div>
+            <div class="mtag" onclick="this.classList.toggle('on')">Mit Beispielen</div>
+            <div class="mtag" onclick="this.classList.toggle('on')">Mit Analogien</div>
+          </div>
+        </div>
+        <div class="mf"><label>Meine Schwächen</label><textarea placeholder="z.B. Bruchrechnung, Grammatik, Englisch Zeiten…"></textarea></div>
+        <div class="mf"><label>Meine Stärken</label><textarea placeholder="z.B. Textanalyse, Geometrie…"></textarea></div>
+      </div>
+    </div>
+    <div class="msec">
+      <div class="mshead"><span>🎯</span><span class="mstit">Ziele</span></div>
+      <div class="mfields">
+        <div class="mf"><label>Mein Ziel</label><input type="text" placeholder="z.B. Abitur bestehen, Note verbessern"></div>
+        <div class="mf"><label>Prüfung / Deadline</label><input type="date"></div>
+        <div class="mf"><label>Freies Notizfeld für die KI</label><textarea placeholder="Alles, was die KI wissen soll…"></textarea></div>
+      </div>
+    </div>
+    <button class="savebtn" onclick="alert('Gespeichert ✦')">Speichern ✦</button>
+    <div style="height:20px;"></div>
+  </div>
+  <div class="bnav">
+    <div class="ni" onclick="nav('sh')"><div class="ni-icon">💬</div>Chats</div>
+    <div class="ni" onclick="nav('ssub')"><div class="ni-icon">📚</div>Fächer</div>
+    <div class="ni active"><div class="ni-icon">🧠</div>Memory</div>
+    <div class="ni" onclick="nav('sset')"><div class="ni-icon">⚙️</div>Profil</div>
+  </div>
+</div>
+
+<!-- SUBJECTS -->
+<div class="screen" id="ssub">
+  <div class="topbar">
+    <button class="back" onclick="nav('sh')">←</button>
+    <span class="topbar-title">📚 Fächer wählen</span>
+    <button class="ibt" onclick="toggleTheme()">🌙</button>
+  </div>
+  <div style="padding:10px 15px;background:var(--bg2);border-bottom:1px solid var(--bor);flex-shrink:0;">
+    <div style="font-size:.76rem;color:var(--tx3);line-height:1.5;">Basis-Fächer kostenlos. Jedes Premium-Fach einzeln für <strong style="color:var(--g);">9,99 €</strong> – einmalig.</div>
+  </div>
+  <div class="sarea">
+    <div class="seclbl" style="margin-bottom:8px;">✓ Kostenlos inklusive</div>
+    <div class="subc unlk"><div class="sico">📐</div><div class="sinf"><div class="snm">Mathe</div><div class="sds">Algebra, Geometrie, Analysis</div></div><div class="scheck">✓</div></div>
+    <div class="subc unlk"><div class="sico">📖</div><div class="sinf"><div class="snm">Deutsch</div><div class="sds">Aufsatz, Analyse, Grammatik</div></div><div class="scheck">✓</div></div>
+    <div class="subc unlk"><div class="sico">🇬🇧</div><div class="sinf"><div class="snm">Englisch</div><div class="sds">Grammar, Writing, Vocabulary</div></div><div class="scheck">✓</div></div>
+    <div style="height:4px;"></div>
+    <div class="seclbl" style="margin-bottom:8px;">✦ Premium · je 9,99 €</div>
+    <div id="scards"></div>
+    <div style="height:14px;"></div>
+  </div>
+  <div class="cartbar">
+    <div class="cartinfo"><span class="clbl" id="clbl">0 Fächer ausgewählt</span><span class="ctot" id="ctot">0,00 €</span></div>
+    <button class="btnp" onclick="buy()">Jetzt kaufen →</button>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="screen" id="sset">
+  <div class="topbar">
+    <button class="back" onclick="nav('sh')">←</button>
+    <span class="topbar-title">Profil & Einstellungen</span>
+  </div>
+  <div class="sarea">
+    <div class="profrow">
+      <div class="profav">🎓</div>
+      <div><div class="profnm">Hey, Lena 👋</div><div class="profem">lena@schule.de</div><div class="profplan">✦ Free Plan · 3 Fächer</div></div>
+    </div>
+    <div class="scard">
+      <div class="srow" onclick="nav('ssub')"><div class="sic">📚</div><div class="sinf2"><div class="snm2">Fächer verwalten</div><div class="sds2">3 / 12 aktiv</div></div><span class="sarr">›</span></div>
+      <div class="srow" onclick="nav('smem')"><div class="sic">🧠</div><div class="sinf2"><div class="snm2">KI-Gedächtnis</div><div class="sds2">Was die KI über dich weiß</div></div><span class="sarr">›</span></div>
+      <div class="srow"><div class="sic">🔔</div><div class="sinf2"><div class="snm2">Benachrichtigungen</div><div class="sds2">Lern-Reminder</div></div><div class="togwrap on" onclick="this.classList.toggle('on')"><div class="togknob"></div></div></div>
+    </div>
+    <div class="scard">
+      <div class="srow" onclick="toggleTheme()"><div class="sic">🌙</div><div class="sinf2"><div class="snm2">Dark Mode</div><div class="sds2">Augenschonend</div></div><div class="togwrap" id="dts"><div class="togknob"></div></div></div>
+      <div class="srow"><div class="sic">🌍</div><div class="sinf2"><div class="snm2">Erklärsprache</div><div class="sds2">Aktuell: Deutsch</div></div><span class="sarr">›</span></div>
+    </div>
+    <div class="scard">
+      <div class="srow"><div class="sic">🅿</div><div class="sinf2"><div class="snm2">Patreon verbinden</div><div class="sds2">Für Premium-Zahlung</div></div><span class="sarr">›</span></div>
+      <div class="srow" onclick="alert('Passwort-E-Mail gesendet!')"><div class="sic">🔑</div><div class="sinf2"><div class="snm2">Passwort ändern</div></div><span class="sarr">›</span></div>
+    </div>
+    <div class="scard">
+      <div class="srow" onclick="nav('sl')"><div class="sic">🚪</div><div class="sinf2"><div class="snm2" style="color:#E05555;">Ausloggen</div></div></div>
+    </div>
+    <div style="height:20px;"></div>
+  </div>
+  <div class="bnav">
+    <div class="ni" onclick="nav('sh')"><div class="ni-icon">💬</div>Chats</div>
+    <div class="ni" onclick="nav('ssub')"><div class="ni-icon">📚</div>Fächer</div>
+    <div class="ni" onclick="nav('smem')"><div class="ni-icon">🧠</div>Memory</div>
+    <div class="ni active"><div class="ni-icon">⚙️</div>Profil</div>
+  </div>
+</div>
+
+</div>
+<script>
+let cur='sl';
+function nav(id){document.getElementById(cur).classList.remove('active');document.getElementById(id).classList.add('active');cur=id;}
+function sat(t){document.getElementById('tl').classList.toggle('active',t==='login');document.getElementById('tr').classList.toggle('active',t==='signup');document.getElementById('lf').style.display=t==='login'?'':'none';document.getElementById('sf').style.display=t==='signup'?'':'none';}
+let dark=false;
+function toggleTheme(){dark=!dark;document.documentElement.setAttribute('data-theme',dark?'dark':'light');document.getElementById('tbtn').textContent=dark?'☀️':'🌙';const d=document.getElementById('dts');if(d)d.classList.toggle('on',dark);}
+function oc(title,subj,icon){document.getElementById('ctit').textContent=icon+' '+title;nav('sc');document.getElementById('msgs').innerHTML=`<div class="mairow fi"><div class="aiav">G</div><div><div class="bai">Bereit für <strong>${title}</strong>!<br><span style="color:var(--tx3);font-size:.78rem;">Deep-Explain Modus ist an ✦</span></div><div class="aps"><span class="ap apv" onclick="qs('Schritt für Schritt erklären')">🔍 Deep</span><span class="ap apg" onclick="qs('Beispiel zeigen')">📝 Beispiel</span></div></div></div>`;}
+function fp(el){document.querySelectorAll('.spill').forEach(p=>p.classList.remove('active'));el.classList.add('active');}
+let deepOn=true;
+function toggleDeep(){deepOn=!deepOn;const b=document.getElementById('dtog');b.classList.toggle('on',deepOn);b.textContent=deepOn?'🔍 Deep':'💬 Normal';}
+const replies=[
+  {t:'p',tx:'Gute Frage – ich erkläre das Schritt für Schritt.'},
+  {t:'d',ti:'Erklärung',st:['Zuerst der Grundbegriff – was steckt dahinter?','Dann die Formel / Regel, die du brauchst.','Ein konkretes Beispiel – damit es wirklich klick macht.','Und ein Merktrick, damit du es nie mehr vergisst. ✓']},
+  {t:'p',tx:'Easy – das ist simpler als es klingt.'},
+  {t:'p',tx:'Hier kommt die Erklärung, die wirklich hilft.'},
+];
+let ri=0;
+function send(){const i=document.getElementById('cin');const t=i.value.trim();if(!t)return;addU(t);i.value='';i.style.height='auto';const m=document.getElementById('msgs');const ty=document.createElement('div');ty.className='tyrow fi';ty.innerHTML='<div class="aiav">G</div><div class="tybub"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';m.appendChild(ty);sm();setTimeout(()=>{ty.remove();const r=replies[ri++%replies.length];if(deepOn&&r.t==='d')addD(r);else addA(r.tx||'Ich helfe dir!');},1400);}
+function qs(t){document.getElementById('cin').value=t;send();}
+function addU(t){const d=document.createElement('div');d.className='murow fi';d.innerHTML=`<div class="buser">${esc(t)}</div>`;document.getElementById('msgs').appendChild(d);sm();}
+function addA(t){const d=document.createElement('div');d.className='mairow fi';d.innerHTML=`<div class="aiav">G</div><div class="bai">${esc(t)}</div>`;document.getElementById('msgs').appendChild(d);sm();}
+function addD(r){const s=r.st.map((x,i)=>`<div class="steprow"><div class="stepn">${i+1}</div><div class="stept">${x}</div></div>`).join('');const d=document.createElement('div');d.className='mairow fi';d.innerHTML=`<div class="aiav">G</div><div style="max-width:calc(100% - 36px);"><div class="bai" style="margin-bottom:7px;">Hier die Erklärung im <strong>Deep-Modus</strong> ✦</div><div class="dcard"><div class="dchead"><span style="color:var(--v);">✦</span><span class="dctit">${r.ti}</span><span class="dcbadge">DEEP</span></div><div class="stepsw">${s}</div></div><div class="aps" style="margin-top:7px;"><span class="ap apg" onclick="qs('Karteikarte erstellen')">🃏 Karteikarte</span><span class="ap apv" onclick="qs('Anderes Beispiel')">↩ Beispiel</span></div></div>`;document.getElementById('msgs').appendChild(d);sm();}
+function sm(){const e=document.getElementById('msgs');setTimeout(()=>e.scrollTop=e.scrollHeight,60);}
+function ar(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,80)+'px';}
+function hk(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}
+const lngs=['🇬🇧 English','🇫🇷 Français','🇪🇸 Español','🇹🇷 Türkçe'];let li=0;
+function clang(){qs(`Erkläre auf ${lngs[li++%lngs.length]}`);}
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+const prems=[
+  {i:'🧪',n:'Chemie',d:'Reaktionen, Bindungen, Organik'},
+  {i:'💻',n:'Informatik',d:'Programmierung, Algorithmen'},
+  {i:'🧠',n:'Psychologie',d:'Entwicklung, Lerntheorien'},
+  {i:'📈',n:'Wirtschaft',d:'BWL, VWL, Finanzen'},
+  {i:'⚛️',n:'Physik',d:'Mechanik, Optik, Elektrizität'},
+  {i:'🌍',n:'Geschichte',d:'Epochen, Quellen, Analyse'},
+  {i:'🌱',n:'Biologie',d:'Zelle, Evolution, Ökosystem'},
+  {i:'🎨',n:'Kunst',d:'Stilrichtungen, Analyse'},
+  {i:'🌐',n:'Geographie',d:'Klima, Wirtschaftsräume'},
+];
+let sel=new Set();
+function rsc(){const w=document.getElementById('scards');w.innerHTML=prems.map((s,i)=>`<div class="subc ${sel.has(i)?'sel':''}" onclick="ts(${i})" style="margin-bottom:10px;"><div class="sico">${s.i}</div><div class="sinf"><div class="snm">${s.n}</div><div class="sds">${s.d}</div></div>${sel.has(i)?'<div class="scheck">✓</div>':`<div class="bprice">9,99 €</div>`}</div>`).join('');const n=sel.size;document.getElementById('clbl').textContent=n===0?'0 Fächer ausgewählt':`${n} Fach${n>1?'er':''} ausgewählt`;document.getElementById('ctot').textContent=(n*9.99).toFixed(2).replace('.',',')+' €';}
+function ts(i){sel.has(i)?sel.delete(i):sel.add(i);rsc();}
+function buy(){if(sel.size===0){alert('Wähle zuerst ein Fach!');return;}alert(`Zahlung für ${sel.size} Fach/Fächer (${(sel.size*9.99).toFixed(2).replace('.',',')} €)…`);}
+rsc();
+</script>
+</body>
+</html>
